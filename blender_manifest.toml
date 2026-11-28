@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "morennbridge"
-version = "0.1.0"
+version = "0.1.1"
 name = "MorennBridge"
 tagline = "Fast and correct FBX bridge between Blender and Unreal Engine"
 maintainer = "Tristan Allaire <tristan.allaire@manermorenn.com>"

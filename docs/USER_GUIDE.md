@@ -33,13 +33,15 @@ armatures scaled by 100 and viewport clipping odd. The **Scene** panel shows the
 
 <img src="images/01_scene_before_setup.png" width="280" alt="Scene panel on a metre scene">
 
-- **Set Up Scene for Unreal** sets metric units with 1 unit = 1 cm, 30 fps, a frame range starting at 0, and a clip
-  range / grid scale suited to centimetres on every 3D viewport and camera. It changes settings only, never your
-  geometry.
+- **Set Up Scene for Unreal** sets metric units with 1 unit = 1 cm, 30 fps, a frame range starting at 0, and the grid
+  scale and clip range of every 3D viewport and camera. The clip ranges are Blender's own defaults in centimetres:
+  1 cm to 1 km in the viewports, 10 cm to 1 km for cameras. A closer clip start makes the viewport's depth buffer
+  coarser, and back faces then show through large meshes. It changes settings only, never your geometry.
 - **Convert Scene to Unreal Units** is for a scene that was built in metres: every length is multiplied by 100
   (meshes, curves, metaballs, armatures, locations, location keyframes, length settings of modifiers and constraints,
-  cameras, lights) and then the units are switched, so everything keeps its physical size. What cannot be converted
-  is reported: linked data, driver expressions, particle sizes, plain numbers in Geometry Nodes inputs.
+  cameras, lights, the clip range of every 3D viewport) and then the units are switched, so everything keeps its
+  physical size. What cannot be converted is reported: linked data, driver expressions, particle sizes, plain numbers
+  in Geometry Nodes inputs.
 
 Both report what they did in the **Log** panel.
 
@@ -188,7 +190,7 @@ settings; the defaults are what the rest of this guide describes.
 | **Export** | Bone axis convention for Blender-made rigs (primary = Unreal axis along the bone, default X; secondary default Y); max bone influences per vertex (8); vertex colour space (sRGB); smoothing (smoothing groups); triangulate; export tangents; static mesh files (one per asset or combined); LOD mode (Auto = `LOD<i>_Name` pattern for Interchange, FBX LOD group nodes for the legacy importer; skeletal mesh LODs are always an FBX LOD group); strip the armature null node (keep on); include the mesh in animation files; textures (names only or copy next to the FBX); generated collision mesh file (same file or separate) and its minimum face count. |
 | **Unreal import** | Which Unreal importer the files target (Interchange, the UE 5.8 default, or legacy); default UE content path; Nanite; lightmap UV generation; physics asset creation; materials and textures; renaming of skeleton/physics asset; saving; animation frame alignment; linking the generated collision mesh as Complex Collision Mesh; letting Unreal recompute tangents. These feed the manifest and the push script. |
 | **Import from Unreal** | Convert bone axes; per-bone axis detection tolerance (45°); bone alignment tolerance for lengths (15°); root, helper and minimum bone lengths (cm); reset pose after mesh import; connect bones when heads touch tails; tidy the hierarchy; animation frame offset. |
-| **Scene setup** | Viewport clip start/end (cm), grid scale, frame rate, start frame at 0, camera clip ranges. |
+| **Scene setup** | Viewport clip start and end (1 cm, 1 km; the end also applies to cameras), grid scale, frame rate, start frame at 0, camera clip ranges and the camera clip start (10 cm). |
 | **Unreal remote execution** | Multicast group and port (`239.0.0.1:6766`), bind address (`0.0.0.0` works on macOS), command IP (this machine, `127.0.0.1`), discovery and command timeouts. Must match the Unreal project's Python settings ([Unreal setup](UE_SETUP.md)). |
 
 Per-object and per-armature overrides live in the **Object** and **Armature** panels, not in the preferences.

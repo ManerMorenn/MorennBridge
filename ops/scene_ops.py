@@ -21,7 +21,7 @@ class MORENN_OT_scene_setup(bpy.types.Operator):
 
 
 class MORENN_OT_scene_convert_units(bpy.types.Operator):
-    """Scale every length in the scene so that it keeps its physical size in centimetre units, then run the scene setup"""
+    """Scale every length in the scene, viewport clip ranges included, so that it keeps its physical size in centimetre units, then run the scene setup"""
 
     bl_idname = "morenn.scene_convert_units"
     bl_label = "Convert Scene to Unreal Units"
@@ -37,8 +37,11 @@ class MORENN_OT_scene_convert_units(bpy.types.Operator):
 
     def execute(self, context):
         report = Report("Convert units")
-        units.convert_scene_to_cm(context.scene, report)
-        scene_setup.apply(context, get_prefs(context), report)
+        factor = units.convert_scene_to_cm(context.scene, report)
+        converted = abs(factor - 1.0) > 1e-9
+        if converted:  # the cameras were scaled with the scene; the viewports keep the same physical range too
+            scene_setup.scale_clip(factor, report)
+        scene_setup.apply(context, get_prefs(context), report, clip=not converted)
         report.flush(context.scene, self)
         return {"FINISHED"}
 

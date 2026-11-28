@@ -4,11 +4,16 @@ import os
 import unittest
 
 import bpy
-from mathutils import Matrix
+from mathutils import Euler, Matrix
 
 from tests import fixtures
 from tests.test_export_anim import _animated_character
 from tests.test_export_skeletal import _rigged_character
+
+
+def _rotation(degrees):
+    """Rotation matrix of an FBX ``Lcl Rotation`` (XYZ Euler, degrees): -180 and 180 compare equal."""
+    return Euler([math.radians(v) for v in degrees], "XYZ").to_matrix()
 
 
 def make_ue_style_file(tmp, name="SKM_Hero"):
@@ -439,7 +444,8 @@ class MirroredChainTests(unittest.TestCase):
         again = self._bone_lcl(done2[0].path)
         for name in ("root", "bone_01", "bone_02"):
             fixtures.assert_vec_close(self, again[name][0], original_lcl[name][0], places=2)
-            fixtures.assert_vec_close(self, again[name][1], original_lcl[name][1], places=2)
+            for row_again, row_original in zip(_rotation(again[name][1]), _rotation(original_lcl[name][1])):
+                fixtures.assert_vec_close(self, row_again, row_original, places=4)
         root2, _ = fixtures.fbx_load(done2[0].path)
         patches = fixtures.addon_module("fbxpatch.patches")
         self.assertIn("bone_01:-X,Y", patches.get_globalsettings_string(root2, "MorennBridge|BoneAxesMap"))

@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-11-28)
 
+- Scene setup: 3D viewports get Blender's default clip range in centimetres, 1 cm to 1 km (was 0.1 cm to 10 km),
+  and cameras start at 10 cm, a new *Camera clip start* preference. The closer clip start made the viewport's depth
+  buffer ten times coarser than in a default Blender scene, so back faces showed through large meshes.
+- Convert Scene scales the clip range of every 3D viewport by the same factor as the scene, as it already did for
+  cameras, instead of resetting viewports and cameras to the preference values afterwards.
 - Skeletal mesh export: the bind matrices (pose nodes, skin cluster `TransformLink` and `Transform`) are recomputed
   in double precision from the bones' node transforms, so the two agree as in Unreal's own exports. Blender writes
   them from the same float32 rest pose through different products, so they drifted apart down a bone chain (a
