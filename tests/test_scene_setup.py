@@ -30,8 +30,48 @@ class SceneSetupTests(unittest.TestCase):
             self.assertAlmostEqual(space.clip_end, self.prefs.clip_end)
             self.assertAlmostEqual(space.overlay.grid_scale, self.prefs.grid_scale)
         cam = bpy.data.cameras["Camera"]
+        self.assertAlmostEqual(cam.clip_start, self.prefs.camera_clip_start)
         self.assertAlmostEqual(cam.clip_end, self.prefs.clip_end)
         self.assertTrue(report.ok)
+
+    def test_default_clip_ranges_are_blenders_in_centimetres(self):
+        """Blender's own defaults (viewport 0.01 to 1000 units, camera from 0.1) times 100: the same depth precision."""
+        specs = fixtures.addon_module("prefs").PREF_SPECS
+        default = {name: specs[name][1]["default"] for name in ("clip_start", "clip_end", "camera_clip_start")}
+        self.assertAlmostEqual(default["clip_start"], 0.01 * 100)
+        cam = bpy.data.cameras.new("Defaults")
+        try:
+            self.assertAlmostEqual(default["camera_clip_start"], cam.clip_start * 100, places=4)
+            self.assertAlmostEqual(default["clip_end"], cam.clip_end * 100, places=2)
+        finally:
+            bpy.data.cameras.remove(cam)
+
+    def test_convert_operator_scales_the_clip_ranges(self):
+        setup = fixtures.addon_module("core.scene_setup")
+        for space in setup.iter_view3d_spaces():
+            space.clip_start, space.clip_end = 0.05, 500.0
+        cam = fixtures.make_camera()
+        cam.data.clip_start, cam.data.clip_end = 0.2, 300.0
+        fixtures.call(bpy.ops.morenn.scene_convert_units)
+        self.assertTrue(fixtures.addon_module("core.units").is_cm_scene(self.scene))
+        for space in setup.iter_view3d_spaces():
+            self.assertAlmostEqual(space.clip_start, 5.0, places=4)
+            self.assertAlmostEqual(space.clip_end, 50000.0, places=2)
+        self.assertAlmostEqual(cam.data.clip_start, 20.0, places=4)
+        self.assertAlmostEqual(cam.data.clip_end, 30000.0, places=2)
+        self.assertIn("clip range scaled by 100", fixtures.log_text())
+
+    def test_convert_operator_in_a_cm_scene_sets_the_preference_ranges(self):
+        setup = fixtures.addon_module("core.scene_setup")
+        fixtures.fresh_scene(cm=True)
+        for space in setup.iter_view3d_spaces():
+            space.clip_start, space.clip_end = 0.01, 1000.0
+        cam = fixtures.make_camera()
+        fixtures.call(bpy.ops.morenn.scene_convert_units)
+        for space in setup.iter_view3d_spaces():
+            self.assertAlmostEqual(space.clip_start, self.prefs.clip_start, places=4)
+            self.assertAlmostEqual(space.clip_end, self.prefs.clip_end, places=2)
+        self.assertAlmostEqual(cam.data.clip_start, self.prefs.camera_clip_start, places=4)
 
     def test_operator_logs(self):
         bpy.ops.morenn.scene_setup()

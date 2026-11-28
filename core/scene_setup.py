@@ -16,8 +16,23 @@ def iter_view3d_spaces():
                     yield space
 
 
-def apply(context, prefs, report):
-    """Configure units, frame rate and every 3D viewport for a centimetre-based UE workflow."""
+def scale_clip(factor, report):
+    """Multiply the clip range of every 3D viewport by ``factor``, so it keeps its physical distances (Convert Scene
+    scales the cameras' with the scene)."""
+    n_views = 0
+    for space in iter_view3d_spaces():
+        space.clip_start *= factor
+        space.clip_end *= factor
+        n_views += 1
+    if n_views:
+        report.info(f"{n_views} 3D viewport(s): clip range scaled by {factor:g}")
+
+
+def apply(context, prefs, report, clip=True):
+    """Configure units, frame rate and every 3D viewport for a centimetre-based UE workflow.
+
+    ``clip=False`` leaves the clip ranges of viewports and cameras as they are (Convert Scene scales them instead).
+    """
     scene = context.scene
     was_cm = units.is_cm_scene(scene)
     units.set_cm_units(scene)
@@ -34,20 +49,20 @@ def apply(context, prefs, report):
 
     n_views = 0
     for space in iter_view3d_spaces():
-        space.clip_start = prefs.clip_start
-        space.clip_end = prefs.clip_end
+        if clip:
+            space.clip_start = prefs.clip_start
+            space.clip_end = prefs.clip_end
         space.overlay.grid_scale = prefs.grid_scale
         n_views += 1
-    report.info(
-        f"{n_views} 3D viewport(s): clip {prefs.clip_start:g}–{prefs.clip_end:g} cm, grid scale {prefs.grid_scale:g}"
-    )
+    clip_text = f"clip {prefs.clip_start:g}–{prefs.clip_end:g} cm, " if clip else ""
+    report.info(f"{n_views} 3D viewport(s): {clip_text}grid scale {prefs.grid_scale:g}")
 
-    if prefs.camera_clip:
+    if clip and prefs.camera_clip:
         n_cams = 0
         for cam in bpy.data.cameras:
             if cam.library is not None:
                 continue
-            cam.clip_start = prefs.clip_start
+            cam.clip_start = prefs.camera_clip_start
             cam.clip_end = prefs.clip_end
             n_cams += 1
         if n_cams:

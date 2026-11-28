@@ -131,13 +131,27 @@ PREF_SPECS = {
     "import_connect_bones": _p(BoolProperty, name="Connect bones when heads touch tails", default=False),
     "import_tidy_hierarchy": _p(BoolProperty, name="Tidy UE hierarchy (names, collisions, LODs)", default=True),
     "import_anim_offset": _p(FloatProperty, name="Animation frame offset", default=0.0),
-    # --- scene setup
-    "clip_start": _p(FloatProperty, name="Viewport clip start (cm)", default=0.1, min=1e-6),
-    "clip_end": _p(FloatProperty, name="Viewport clip end (cm)", default=1_000_000.0, min=1.0),
+    # --- scene setup: clip ranges default to Blender's own (viewport 0.01 to 1000 m, camera 0.1 m) in centimetres
+    "clip_start": _p(
+        FloatProperty,
+        name="Viewport clip start (cm)",
+        description="Closer than Blender's default 1 cm makes the depth buffer coarser: back faces show through "
+        "large meshes",
+        default=1.0,
+        min=1e-6,
+    ),
+    "clip_end": _p(
+        FloatProperty,
+        name="Viewport clip end (cm)",
+        description="Also the cameras' clip end when their clip ranges are set",
+        default=100_000.0,
+        min=1.0,
+    ),
     "grid_scale": _p(FloatProperty, name="Grid scale", default=1.0, min=0.0001),
     "fps": _p(IntProperty, name="Frame rate", default=30, min=1, max=240),
     "frame_start_zero": _p(BoolProperty, name="Start frame at 0 (when at the default 1)", default=True),
     "camera_clip": _p(BoolProperty, name="Also set camera clip ranges", default=True),
+    "camera_clip_start": _p(FloatProperty, name="Camera clip start (cm)", default=10.0, min=1e-6),
     # --- remote execution
     "multicast_group": _p(StringProperty, name="Multicast group", default="239.0.0.1"),
     "multicast_port": _p(IntProperty, name="Multicast port", default=6766, min=1, max=65535),
@@ -223,7 +237,10 @@ _SECTIONS = (
             "import_anim_offset",
         ),
     ),
-    ("Scene setup", ("clip_start", "clip_end", "grid_scale", "fps", "frame_start_zero", "camera_clip")),
+    (
+        "Scene setup",
+        ("clip_start", "clip_end", "grid_scale", "fps", "frame_start_zero", "camera_clip", "camera_clip_start"),
+    ),
     (
         "Unreal remote execution",
         ("multicast_group", "multicast_port", "bind_address", "command_ip", "discovery_timeout", "command_timeout"),

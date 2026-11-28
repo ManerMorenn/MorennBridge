@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """MorennBridge: FBX interchange between Blender and Unreal Engine."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from . import ops, prefs, props, ui
 
