@@ -20,6 +20,7 @@ See the [user guide](USER_GUIDE.md) for the panel-by-panel walkthrough.
 | LOD | `Crate_LOD1`, `Crate_LOD2` (or role = LOD + index) | Interchange: `LOD0_SM_Crate`, `LOD1_SM_Crate`; legacy: LodGroup `SM_Crate` with `SM_Crate_LOD0`… |
 | Skeletal mesh LOD | `Body_LOD1` … skinned to the same armature (or role = LOD + index) | LodGroup `SKM_Hero_LodGroup` with `SKM_Hero_LOD0`, `SKM_Hero_LOD1`… for both importers; a level with several meshes is a node holding them |
 | Animation | action `Run` on armature `Hero` | `A_Hero_Run` |
+| Combined file (*Files*: *Combined file*) | static meshes `Crate` (active object) and `Barrel` | file `SM_Crate.fbx` (`<blend>.fbx` with *Combined file name* = *Blend file*) with nodes `SM_Crate` and `SM_Barrel`, one asset each |
 
 Prefixes are stripped before being re-applied (`SM_Crate` does not become `SM_SM_Crate`); `.001` suffixes are removed; ASCII punctuation (`.`, space, `/`, …) is replaced, accents and non-Latin letters are kept. Use *Export name* on the object to override the base name.
 

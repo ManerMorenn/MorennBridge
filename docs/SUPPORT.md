@@ -63,7 +63,9 @@ Collision, LOD and socket objects are exported with their mesh, even when hidden
 Unreal restricts.
 
 **Can I reuse one FBX for several assets?** Set *Static mesh files* to *Combined file* in the preferences. Each
-mesh becomes a node, and Interchange turns each node into an asset.
+mesh becomes a node, and Interchange turns each node into an asset. The file is named after the active object's
+asset, so click the main mesh last before exporting, or after the .blend file with *Combined file name* set to
+*Blend file*.
 
 **Does the add-on change my scene?** Exports do not. They work on temporary copies in a temporary scene. Convert Scene
 and the Pre-flight fixes do change it, and all of them can be undone.

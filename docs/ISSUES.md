@@ -19,6 +19,7 @@ The Pre-flight panel and the Log show these codes. Errors stop an export until t
 | E020 | A combined file was requested with the legacy importer, which would name assets `<File>_<Node>`. | Use one file per asset, or Interchange. Raised during export. |
 | E022 | An animation has an empty frame range. | Set a frame range on the action. |
 | E025 | A generated collision mesh in the same file as its mesh, with the legacy importer. | Set the collision mesh file to *Separate* in the preferences. Raised during export. |
+| E026 | Several static meshes go into a combined file, but none of them is the active object, whose asset names the file. | Click the main mesh last so it is active, as for *Join* (Ctrl+J), or set *Combined file name* to *Blend file* in the preferences. Raised during export. |
 
 ## Warnings
 

@@ -260,6 +260,7 @@ def export_settings(export_dir, **overrides):
     s = ExportSettings.from_prefs(prefs, bpy.context.scene)
     s.export_dir = export_dir
     s.batch_name = "batch"
+    s.main_object = bpy.context.view_layer.objects.active  # as the export operator does
     for k, v in overrides.items():
         setattr(s, k, v)
     return s

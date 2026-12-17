@@ -211,16 +211,42 @@ class StaticExportTests(unittest.TestCase):
     def test_combined_file_names_nodes(self):
         a = fixtures.make_cube("Crate", size=100.0)
         b = fixtures.make_cube("Barrel", size=50.0, location=(200, 0, 0))
+        a.morenn.destination_path, b.morenn.destination_path = "/Game/Crates", "/Game/Barrels"
+        bpy.context.view_layer.objects.active = b
         done, manifest_path, report = fixtures.run_export([a, b], self.tmp, file_mode="COMBINED")
         self.assertTrue(report.ok, [str(e) for e in report.entries])
         self.assertEqual(len(done), 1)
-        self.assertEqual(os.path.basename(done[0].path), "batch.fbx")
+        self.assertEqual(os.path.basename(done[0].path), "SM_Barrel.fbx")
         root, _ = fixtures.fbx_load(done[0].path)
         self.assertEqual(set(fixtures.fbx_models(root, b"Mesh")), {"SM_Crate", "SM_Barrel"})
         with open(manifest_path) as fh:
             item = json.load(fh)["items"][0]
         self.assertFalse(item["single_asset"])
-        self.assertEqual({a["name"] for a in item["assets"]}, {"SM_Crate", "SM_Barrel"})
+        self.assertEqual([a["name"] for a in item["assets"]], ["SM_Barrel", "SM_Crate"])
+        self.assertEqual(item["destination_path"], "/Game/Barrels")
+
+    def test_combined_file_named_after_the_blend_file(self):
+        a = fixtures.make_cube("Crate", size=100.0)
+        b = fixtures.make_cube("Barrel", size=50.0, location=(200, 0, 0))
+        for active, first in ((None, "SM_Crate"), (b, "SM_Barrel")):
+            bpy.context.view_layer.objects.active = active
+            done, manifest_path, report = fixtures.run_export(
+                [a, b], self.tmp, file_mode="COMBINED", combined_name="BLEND_FILE"
+            )
+            self.assertTrue(report.ok, [str(e) for e in report.entries])
+            self.assertEqual([os.path.basename(f.path) for f in done], ["batch.fbx"])
+            with open(manifest_path) as fh:
+                self.assertEqual(json.load(fh)["items"][0]["assets"][0]["name"], first)
+
+    def test_combined_file_named_after_the_asset_of_an_active_satellite(self):
+        crate = fixtures.make_cube("Crate", size=100.0)
+        collision = fixtures.make_cube("UCX_Crate_01", size=100.0)
+        collision.parent = crate
+        barrel = fixtures.make_cube("Barrel", size=50.0, location=(200, 0, 0))
+        bpy.context.view_layer.objects.active = collision
+        done, _manifest, report = fixtures.run_export([crate, barrel], self.tmp, file_mode="COMBINED")
+        self.assertTrue(report.ok, [str(e) for e in report.entries])
+        self.assertEqual([os.path.basename(f.path) for f in done], ["SM_Crate.fbx"])
 
     def test_generated_collision_mesh(self):
         ball = fixtures.make_sphere("Ball", segments=32, rings=16, radius=50.0)
