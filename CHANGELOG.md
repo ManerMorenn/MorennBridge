@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-17)
 
 - A combined file is named after its main asset, the active object (the one *Join* would merge the others into),
   instead of the .blend file, so several combined exports from one .blend file no longer overwrite each other. The
