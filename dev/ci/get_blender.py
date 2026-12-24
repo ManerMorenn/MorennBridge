@@ -12,16 +12,38 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
 RELEASES = "https://download.blender.org/release"
 DAILY_INDEX = "https://builder.blender.org/download/daily/?format=json&v=2"
+# blender.org answers some requests from CI runners with HTTP 403 and accepts the same request later
+RETRY_WAITS = (30, 60, 120)
+RETRY_CODES = {403, 429, 500, 502, 503, 504}
+
+
+def retried(action, url):
+    """``action(url)``, run again after each of ``RETRY_WAITS`` (seconds) when the network or the server fails."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return action(url)
+        except OSError as error:
+            final = isinstance(error, urllib.error.HTTPError) and error.code not in RETRY_CODES
+            if wait is None or final:
+                raise
+            print(f"{url}: {error}, trying again in {wait} s", file=sys.stderr)
+            time.sleep(wait)
+
+
+def read_json(url):
+    with urllib.request.urlopen(url) as response:
+        return json.load(response)
 
 
 def daily_url(branch):
-    with urllib.request.urlopen(DAILY_INDEX) as response:
-        builds = json.load(response)
+    builds = retried(read_json, DAILY_INDEX)
     wanted = {
         "Linux": ("linux", "x86_64", "xz"),
         "Windows": ("windows", "amd64", "zip"),
@@ -53,7 +75,7 @@ def install(url, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         archive = pathlib.Path(work) / url.rsplit("/", 1)[-1]
-        urllib.request.urlretrieve(url, archive)
+        retried(lambda u: urllib.request.urlretrieve(u, archive), url)
         if archive.suffix == ".zip":
             with zipfile.ZipFile(archive) as zipped:
                 zipped.extractall(pathlib.Path(work) / "out")
