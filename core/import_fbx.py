@@ -168,8 +168,17 @@ def run_importer(context, filepath, prefs, report):
         anim_offset=float(prefs.import_anim_offset),
     )
     kw = compat.filter_kwargs(bpy.ops.wm.fbx_import, kw, report)
-    with context.temp_override(**compat.window_override()):
-        result = bpy.ops.wm.fbx_import(**kw)
+    # Blender 5.4+ turns bones towards their children by default; the axis conversion needs the file's joint axes
+    kw.update(compat.filter_kwargs(bpy.ops.wm.fbx_import, {"auto_bone_orientation": False}))
+    # Blender 5.4+ divides by the scene's unit scale, older versions ignore it: at 1.0, 1 unit = 1 cm in all versions
+    unit_settings = context.scene.unit_settings
+    scale_length = unit_settings.scale_length
+    unit_settings.scale_length = 1.0
+    try:
+        with context.temp_override(**compat.window_override()):
+            result = bpy.ops.wm.fbx_import(**kw)
+    finally:
+        unit_settings.scale_length = scale_length
     if "FINISHED" not in result:
         raise RuntimeError(f"Blender's FBX importer returned {result}")
 
@@ -323,6 +332,7 @@ def _apply_take_ranges(context, result, prefs, report):
     """Use the take's time span as the action's frame range when the keys run past it.
 
     Unreal writes one key after the end of every animation; without this, it would come back one frame longer.
+    Blender 5.4+ sets the same range itself, so the keys are measured with ``curve_frame_range``.
     """
     ranges = {name: span for name, span in zip(result.info.anim_stacks, result.info.anim_ranges) if span}
     if not ranges or not result.actions:
@@ -334,7 +344,7 @@ def _apply_take_ranges(context, result, prefs, report):
         if span is None:
             continue
         first, last = round(span[0] * fps + offset, 3), round(span[1] * fps + offset, 3)
-        if action.frame_range[1] <= last + 1e-3 or last <= first:
+        if action.curve_frame_range[1] <= last + 1e-3 or last <= first:
             continue
         action.use_frame_range = True
         action.frame_start, action.frame_end = first, last

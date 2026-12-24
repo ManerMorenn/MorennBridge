@@ -42,6 +42,23 @@ class ExportOperatorTests(OperatorCase):
         self.assertEqual(bpy.ops.morenn.export_ue(scope="COLLECTION"), {"FINISHED"})
         self.assertEqual(self.fbx_files(), ["SM_A.fbx", "SM_B.fbx"])
 
+    def test_combined_file_name_follows_the_preference(self):
+        prefs = fixtures.addon_module("prefs").get_prefs()
+        for name in ("file_mode", "combined_file_name"):
+            self.addCleanup(setattr, prefs, name, getattr(prefs, name))
+        prefs.file_mode, prefs.combined_file_name = "COMBINED", "MAIN_ASSET"
+        crate, barrel = fixtures.make_cube("Crate"), fixtures.make_cube("Barrel")
+        fixtures.select_only(barrel, crate)
+        self.assertEqual(bpy.ops.morenn.export_ue(), {"FINISHED"})
+        self.assertEqual(self.fbx_files(), ["SM_Barrel.fbx"])
+        bpy.context.view_layer.objects.active = None
+        self.assertEqual(fixtures.call(bpy.ops.morenn.export_ue), {"CANCELLED"})
+        self.assertIn("E026", fixtures.log_text())
+        self.assertEqual(self.fbx_files(), ["SM_Barrel.fbx"])
+        prefs.combined_file_name = "BLEND_FILE"
+        self.assertEqual(bpy.ops.morenn.export_ue(), {"FINISHED"})
+        self.assertEqual(self.fbx_files(), ["SM_Barrel.fbx", "export.fbx"])
+
     def test_collection_scope_skips_hidden_assets(self):
         fixtures.make_cube("Visible")
         fixtures.make_cube("Hidden").hide_set(True)

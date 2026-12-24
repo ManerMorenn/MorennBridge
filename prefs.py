@@ -22,8 +22,18 @@ FILE_MODE_ITEMS = [
     (
         "COMBINED",
         "Combined file",
-        "All static meshes of a batch in one FBX; UE creates one asset per node (Interchange)",
+        "All static meshes of an export in one FBX, named as set in Combined file name; UE creates one asset per node "
+        "(Interchange)",
     ),
+]
+COMBINED_NAME_ITEMS = [
+    (
+        "MAIN_ASSET",
+        "Main asset",
+        "Named after the asset of the active object, the one Join would merge the others into; the export stops "
+        "without one",
+    ),
+    ("BLEND_FILE", "Blend file", "Named after the .blend file: combined exports from one .blend overwrite each other"),
 ]
 LOD_MODE_ITEMS = [
     (
@@ -83,6 +93,7 @@ PREF_SPECS = {
     "triangulate": _p(BoolProperty, name="Triangulate", default=True),
     "export_tangents": _p(BoolProperty, name="Export tangents", default=True),
     "file_mode": _p(EnumProperty, name="Static mesh files", items=FILE_MODE_ITEMS, default="PER_ASSET"),
+    "combined_file_name": _p(EnumProperty, name="Combined file name", items=COMBINED_NAME_ITEMS, default="MAIN_ASSET"),
     "lod_mode": _p(EnumProperty, name="LOD mode", items=LOD_MODE_ITEMS, default="AUTO"),
     "strip_armature_null": _p(
         BoolProperty,
@@ -197,6 +208,7 @@ _SECTIONS = (
             "triangulate",
             "export_tangents",
             "file_mode",
+            "combined_file_name",
             "lod_mode",
             "strip_armature_null",
             "anim_include_mesh",

@@ -357,6 +357,15 @@ class ExportTimeCodeTests(unittest.TestCase):
         self.assertEqual(done, [])
         self.assertIn("E020", fixtures.report_text(report))
 
+    def test_e026_combined_file_without_a_main_asset(self):
+        cubes = [fixtures.make_cube("A"), fixtures.make_cube("B", location=(5, 0, 0))]
+        other = fixtures.make_cube("Other", location=(10, 0, 0))
+        for active in (None, other):
+            bpy.context.view_layer.objects.active = active
+            done, _manifest, report = fixtures.run_export(cubes, self.tmp, file_mode="COMBINED")
+            self.assertEqual(done, [])
+            self.assertIn("E026", fixtures.report_text(report))
+
     def test_e025_collision_mesh_in_the_same_file_with_the_legacy_importer(self):
         done, _manifest, report = fixtures.run_export(
             [fixtures.make_cube("A")],

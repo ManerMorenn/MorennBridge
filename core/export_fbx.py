@@ -25,6 +25,7 @@ class ExportSettings:
     export_dir: str
     destination_path: str = "/Game/Imports"
     file_mode: str = "PER_ASSET"
+    combined_name: str = "MAIN_ASSET"
     lod_mode: str = "AUTO"
     ue_importer: str = "INTERCHANGE"
     triangulate: bool = True
@@ -42,6 +43,7 @@ class ExportSettings:
     collision_mesh_template: str = "{asset}_COLL"
     collision_mesh_min_faces: int = 12
     batch_name: str = "export"
+    main_object: object = None  # the active object: its asset comes first in a combined file and can name it
     prefs: object = None
 
     @classmethod
@@ -51,6 +53,7 @@ class ExportSettings:
             export_dir=bpy.path.abspath(export_dir or s.export_dir),
             destination_path=destination or s.ue_content_path or prefs.ue_content_root,
             file_mode=prefs.file_mode,
+            combined_name=prefs.combined_file_name,
             lod_mode=prefs.lod_mode,
             ue_importer=prefs.ue_importer,
             triangulate=prefs.triangulate,
@@ -95,18 +98,40 @@ class ExportedFile:
 # ---------------------------------------------------------------------- planning
 
 
+def is_combined(groups, settings):
+    """True when the static groups share one file."""
+    return settings.file_mode == "COMBINED" and sum(g.kind == KIND_STATIC for g in groups) > 1
+
+
+def main_group(groups, obj):
+    """The static group ``obj`` belongs to, as its mesh or as a collision, LOD or socket object; None otherwise."""
+    if obj is None:
+        return None
+    return next((g for g in groups if g.kind == KIND_STATIC and obj in g.all_objects), None)
+
+
+def needs_main_asset(groups, settings):
+    """True when the combined file is named after the main asset (``main_group`` of the active object)."""
+    return is_combined(groups, settings) and settings.combined_name == "MAIN_ASSET"
+
+
 def plan_files(groups, settings):
     """Decide which groups share which FBX file."""
     files = []
     static = [g for g in groups if g.kind == KIND_STATIC]
     others = [g for g in groups if g.kind != KIND_STATIC]
-    if static:
-        if settings.file_mode == "COMBINED" and len(static) > 1:
-            path = os.path.join(settings.export_dir, f"{naming.sanitize_asset_name(settings.batch_name)}.fbx")
-            files.append(ExportedFile(path, KIND_STATIC, static))
+    if is_combined(groups, settings):
+        main = main_group(static, settings.main_object)
+        if main is not None:  # first, so it gives the file its Unreal folder
+            static = [main] + [g for g in static if g is not main]
+        if needs_main_asset(groups, settings):
+            stem = main.asset_name
         else:
-            for g in static:
-                files.append(ExportedFile(os.path.join(settings.export_dir, f"{g.asset_name}.fbx"), KIND_STATIC, [g]))
+            stem = naming.sanitize_asset_name(settings.batch_name)
+        files.append(ExportedFile(os.path.join(settings.export_dir, f"{stem}.fbx"), KIND_STATIC, static))
+    else:
+        for g in static:
+            files.append(ExportedFile(os.path.join(settings.export_dir, f"{g.asset_name}.fbx"), KIND_STATIC, [g]))
     for g in others:
         files.append(ExportedFile(os.path.join(settings.export_dir, f"{g.asset_name}.fbx"), g.kind, [g]))
     return files
@@ -641,13 +666,15 @@ def export_groups(context, groups, settings, report):
     except OSError as exc:
         report.error(f"Cannot use the export folder: {describe_error(exc)}")
         return [], None
-    if (
-        settings.file_mode == "COMBINED"
-        and settings.ue_importer == "LEGACY"
-        and len([g for g in groups if g.kind == KIND_STATIC]) > 1
-    ):
+    if is_combined(groups, settings) and settings.ue_importer == "LEGACY":
         report.error(
             "Combined files are not supported with the legacy UE importer (assets would be named <File>_<Node>) (E020)"
+        )
+        return [], None
+    if needs_main_asset(groups, settings) and main_group(groups, settings.main_object) is None:
+        report.error(
+            "The combined file needs a main asset to be named after: make one of the static meshes the active object, "
+            "as for Join (Ctrl+J), or name combined files after the .blend file in the preferences (E026)"
         )
         return [], None
     if settings.generate_collision_mesh and settings.collision_mesh_file == "SAME" and settings.ue_importer == "LEGACY":

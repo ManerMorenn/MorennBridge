@@ -43,6 +43,8 @@ class MORENN_PT_export(MorennPanel, bpy.types.Panel):
         col.prop(s, "ue_content_path", text="UE path")
         if hasattr(prefs, "bl_idname"):
             col.prop(prefs, "file_mode", text="Files")
+            if prefs.file_mode == "COMBINED":
+                col.prop(prefs, "combined_file_name", text="Name")
         box = layout.box()
         row = box.row(align=True)
         row.prop(s, "generate_collision_mesh")

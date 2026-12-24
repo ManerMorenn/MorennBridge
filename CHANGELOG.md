@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 (2026-12-24)
+
+- A combined file is named after its main asset, the active object (the one *Join* would merge the others into),
+  instead of the .blend file, so several combined exports from one .blend file no longer overwrite each other. The
+  main asset also gives the file its Unreal folder. Without an active mesh among the exported ones, the export stops
+  with E026. The new *Combined file name* preference, also under *Files* in the Export panel, names the file after
+  the .blend file again.
+- Import works with Blender 5.4, in development: its FBX importer now applies the scene's unit scale, which made
+  imports into centimetre scenes 100 times too large, and turns bones towards their children by default, which
+  changed the bone axes the conversion to Unreal's convention starts from. MorennBridge imports with the unit scale
+  at 1 and that option off.
+
 ## 0.1.1 (2026-11-28)
 
 - Scene setup: 3D viewports get Blender's default clip range in centimetres, 1 cm to 1 km (was 0.1 cm to 10 km),

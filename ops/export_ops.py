@@ -90,6 +90,7 @@ class MORENN_OT_export_ue(bpy.types.Operator):
         settings = export_fbx.ExportSettings.from_prefs(prefs, scene)
         settings.export_dir = resolve_export_dir(scene.morenn.export_dir, report)
         settings.batch_name = batch_name()
+        settings.main_object = context.view_layer.objects.active
         if self.mode == "ANIMATION":
             groups = classify.build_anim_groups(
                 objects,

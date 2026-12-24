@@ -69,6 +69,12 @@ Settings in the panel: the export **folder**, the Unreal content **path** writte
 (one FBX per asset, or one combined file whose nodes become separately named assets), and the **triangle ratio** of
 the generated collision mesh (0.1 keeps 10 % of the triangles; tiny meshes fall back to an undecimated copy).
 
+A combined file is named after its main asset: the active object, the one *Join* (Ctrl+J) would merge the others
+into, so several combined exports from one .blend file do not overwrite each other. Click the main mesh last before
+exporting; its *UE path* applies to the whole file. Without an active mesh among the exported ones, the export stops
+(E026). Set **Name**, under *Files* (*Combined file name* in the preferences), to *Blend file* to name the file after
+the .blend file instead.
+
 What happens on export, so you do not have to think about it:
 
 - names are normalised (`Crate.001` → `SM_Crate`, an existing `SM_` prefix is not doubled; set *Name* in the
@@ -187,7 +193,7 @@ settings; the defaults are what the rest of this guide describes.
 | Group | Settings |
 |---|---|
 | **Naming** | Prefixes for static meshes (`SM_`), skeletal meshes (`SKM_`), skeleton (`SKEL_`) and physics asset (`PHYS_`, both applied by the Unreal-side script), animations (`A_`); the list of known prefixes that are stripped before re-prefixing; the animation name template `{prefix}{rig}_{action}`; the generated collision mesh name `{asset}_COLL`. |
-| **Export** | Bone axis convention for Blender-made rigs (primary = Unreal axis along the bone, default X; secondary default Y); max bone influences per vertex (8); vertex colour space (sRGB); smoothing (smoothing groups); triangulate; export tangents; static mesh files (one per asset or combined); LOD mode (Auto = `LOD<i>_Name` pattern for Interchange, FBX LOD group nodes for the legacy importer; skeletal mesh LODs are always an FBX LOD group); strip the armature null node (keep on); include the mesh in animation files; textures (names only or copy next to the FBX); generated collision mesh file (same file or separate) and its minimum face count. |
+| **Export** | Bone axis convention for Blender-made rigs (primary = Unreal axis along the bone, default X; secondary default Y); max bone influences per vertex (8); vertex colour space (sRGB); smoothing (smoothing groups); triangulate; export tangents; static mesh files (one per asset or combined) and the combined file's name (main asset or .blend file); LOD mode (Auto = `LOD<i>_Name` pattern for Interchange, FBX LOD group nodes for the legacy importer; skeletal mesh LODs are always an FBX LOD group); strip the armature null node (keep on); include the mesh in animation files; textures (names only or copy next to the FBX); generated collision mesh file (same file or separate) and its minimum face count. |
 | **Unreal import** | Which Unreal importer the files target (Interchange, the UE 5.8 default, or legacy); default UE content path; Nanite; lightmap UV generation; physics asset creation; materials and textures; renaming of skeleton/physics asset; saving; animation frame alignment; linking the generated collision mesh as Complex Collision Mesh; letting Unreal recompute tangents. These feed the manifest and the push script. |
 | **Import from Unreal** | Convert bone axes; per-bone axis detection tolerance (45°); bone alignment tolerance for lengths (15°); root, helper and minimum bone lengths (cm); reset pose after mesh import; connect bones when heads touch tails; tidy the hierarchy; animation frame offset. |
 | **Scene setup** | Viewport clip start and end (1 cm, 1 km; the end also applies to cameras), grid scale, frame rate, start frame at 0, camera clip ranges and the camera clip start (10 cm). |
